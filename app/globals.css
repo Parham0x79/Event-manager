@@ -176,7 +176,7 @@
   }
 
   #event-card {
-    @apply flex flex-col gap-3;
+    @apply flex flex-col gap-3 justify-between;
 
     .poster {
       @apply w-full h-auto rounded-lg object-cover hover:scale-105 duration-600 ease-in-out;

@@ -1,9 +1,10 @@
 import EventCard from "@/components/EventCard";
 import ExploreBtn from "@/components/ExploreBtn";
 import Shuffle from "@/components/ui/Shuffle";
-import { events } from "@/lib/constants";
+import { EventDocument } from "@/database/event.model";
+import { Suspense } from "react";
 
-function page() {
+function Page() {
   return (
     <section>
       <Shuffle
@@ -61,15 +62,30 @@ function page() {
 
       <div className="mt-20 space-y-9" id="events">
         <h3>Featured Events</h3>
-
-        <ul className="events">
-          {events.map((event) => (
-            <EventCard key={events.indexOf(event)} {...event} />
-          ))}
-        </ul>
+        <Suspense fallback={<p>Loading Events...</p>}>
+          <FeaturedEvents />
+        </Suspense>
       </div>
     </section>
   );
 }
 
-export default page;
+const FeaturedEvents = async () => {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_BASE_URL}/api/events`,
+  );
+
+  const { events } = await response.json();
+
+  return (
+    <ul className="events">
+      {events &&
+        events.length > 0 &&
+        events.map((event: EventDocument) => (
+          <EventCard key={event.slug} {...event} />
+        ))}
+    </ul>
+  );
+};
+
+export default Page;
