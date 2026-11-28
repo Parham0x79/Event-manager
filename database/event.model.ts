@@ -1,6 +1,6 @@
 import { model, models, Schema } from "mongoose";
 
-interface EventDocument {
+export interface EventDocument {
   title: string;
   slug: string;
   description: string;
