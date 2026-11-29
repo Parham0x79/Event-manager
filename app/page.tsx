@@ -3,8 +3,9 @@ import ExploreBtn from "@/components/ExploreBtn";
 import Shuffle from "@/components/ui/Shuffle";
 import { EventDocument } from "@/database/event.model";
 import { Suspense } from "react";
+import { Blocks } from "react-loader-spinner";
 
-function Page() {
+async function Page() {
   return (
     <section>
       <Shuffle
@@ -62,7 +63,21 @@ function Page() {
 
       <div className="mt-20 space-y-9" id="events">
         <h3>Featured Events</h3>
-        <Suspense fallback={<p>Loading Events...</p>}>
+        <Suspense
+          fallback={
+            <div className="absolute left-1/2 right-1/2 max-md:left-1/3 mt-24">
+              <Blocks
+                height="200"
+                width="200"
+                color="#ff1493"
+                ariaLabel="loading"
+                wrapperStyle={{}}
+                wrapperClass="blocks-wrapper"
+                visible={true}
+              />
+            </div>
+          }
+        >
           <FeaturedEvents />
         </Suspense>
       </div>

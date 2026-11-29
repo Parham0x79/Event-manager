@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Blocks } from "react-loader-spinner";
 
 const EventContent = async ({
   params,
@@ -31,7 +32,21 @@ export default function EventDetails({
 }) {
   return (
     <section id="event">
-      <Suspense fallback={<p>Loading Event...</p>}>
+      <Suspense
+        fallback={
+          <div className="absolute left-1/2 right-1/2 max-md:left-1/3 mt-36">
+            <Blocks
+              height="200"
+              width="200"
+              color="#ff1493"
+              ariaLabel="loading"
+              wrapperStyle={{}}
+              wrapperClass="blocks-wrapper"
+              visible={true}
+            />
+          </div>
+        }
+      >
         <EventContent params={params} />
       </Suspense>
     </section>
