@@ -24,16 +24,16 @@ export async function POST(req: NextRequest) {
       event = Object.fromEntries(formData.entries());
     } catch (e) {
       return NextResponse.json(
-        { message: "Invalid Json Data format" },
+        { message: "Invalid Form Data" },
         { status: 400 },
       );
     }
 
     const file = formData.get("image") as File;
 
-    if (!file)
+    if (!file || !(file instanceof File))
       return NextResponse.json(
-        { message: "Image file is required!" },
+        { message: "A valid image file is required!" },
         { status: 400 },
       );
 
@@ -49,6 +49,8 @@ export async function POST(req: NextRequest) {
           },
           (error, results) => {
             if (error) return reject(error);
+            if (!results) return reject(new Error("No image uploaded!"));
+
             resolve(results);
           },
         )
@@ -89,7 +91,7 @@ export async function GET() {
       );
     }
 
-    const events = await Event.find().sort({ createdAt: -1 });
+    const events = await Event.find().sort({ createdAt: -1 }).skip(0).limit(8);
 
     return NextResponse.json(
       { message: "Events fetched successfully", events },
