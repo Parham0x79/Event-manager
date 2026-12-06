@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { Blocks } from "react-loader-spinner";
 import Image from "next/image";
 import BookEvent from "@/components/BookEvent";
+import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
+import { EventDocument } from "@/database/event.model";
+import EventCard from "@/components/EventCard";
 
 const EventDetailItem = ({
   icon,
@@ -72,6 +75,8 @@ const EventContent = async ({
 
   const bookings = 10;
 
+  const similarEvents: EventDocument[] = await getSimilarEventsBySlug(slug);
+
   return (
     <section id="event">
       <div className="header">
@@ -115,7 +120,7 @@ const EventContent = async ({
             />
           </section>
 
-          <EventAgenda agendaItem={JSON.parse(agenda[0])} />
+          <EventAgenda agendaItem={agenda} />
 
           <section className="flex flex-col gap-2">
             <h2>About the Organizer</h2>
@@ -123,7 +128,7 @@ const EventContent = async ({
             <p className="p-1">{organizer}</p>
           </section>
 
-          <EventTags tags={JSON.parse(tags[0])} />
+          <EventTags tags={tags} />
         </div>
 
         <aside className="booking">
@@ -141,6 +146,16 @@ const EventContent = async ({
             <BookEvent />
           </div>
         </aside>
+      </div>
+
+      <div className="flex w-full flex-col gap-4 pt-20">
+        <h2>Similar Events</h2>
+        <div className="events">
+          {similarEvents.length > 0 &&
+            similarEvents.map((event: EventDocument) => (
+              <EventCard key={event.title} {...event} />
+            ))}
+        </div>
       </div>
     </section>
   );
