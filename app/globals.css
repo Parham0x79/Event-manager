@@ -275,3 +275,99 @@
     }
   }
 }
+
+#create-event {
+  @apply w-full;
+
+  .create-event-container {
+    @apply mx-auto w-full max-w-5xl;
+  }
+
+  .create-event-header {
+    @apply mb-10 max-w-2xl;
+  }
+
+  .create-event-eyebrow {
+    @apply mb-3 font-martian-mono text-sm uppercase tracking-[0.2em] text-primary;
+  }
+
+  h1 {
+    @apply text-5xl max-sm:text-4xl;
+  }
+
+  .create-event-intro {
+    @apply mt-4 text-light-200;
+  }
+
+  .create-event-card {
+    @apply rounded-2xl border border-white/10 bg-dark-100/80 p-2 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-5;
+  }
+
+  .create-event-body {
+    @apply flex flex-col gap-8 p-4 sm:p-6;
+  }
+
+  .create-event-section {
+    @apply space-y-6;
+  }
+
+  .create-event-divider {
+    @apply border-t border-white/10 pt-8;
+  }
+
+  .create-event-section-heading p {
+    @apply font-martian-mono text-xs uppercase tracking-[0.18em] text-primary;
+  }
+
+  .create-event-section-heading h2 {
+    @apply mt-2 text-2xl font-semibold;
+  }
+
+  .create-event-fields {
+    @apply flex flex-col gap-5;
+  }
+
+  .create-event-grid {
+    @apply grid gap-5 sm:grid-cols-2;
+  }
+
+  .create-event-field {
+    @apply flex flex-col gap-2;
+  }
+
+  .create-event-field label {
+    @apply text-2xl font-schibsted-grotesk;
+  }
+
+  .create-event-control {
+    @apply w-full rounded-lg border border-white/15 bg-dark-200 px-4 py-3 text-base text-light-100 shadow-sm outline-none transition-all duration-200 placeholder:text-light-200/60 hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20;
+  }
+
+  select.create-event-control {
+    @apply cursor-pointer;
+  }
+
+  input[type="file"]::file-selector-button {
+    @apply mr-4 cursor-pointer rounded-md border-0 bg-primary px-4 py-2 font-semibold text-white;
+  }
+
+  .create-event-hint {
+    @apply text-sm text-light-200;
+  }
+
+  .create-event-wide {
+    @apply sm:col-span-2;
+  }
+
+  .create-event-footer {
+    @apply flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .create-event-footer p {
+    @apply text-sm text-light-200;
+  }
+
+  .create-event-footer button {
+    @apply w-full cursor-pointer rounded-lg bg-primary px-7 py-3 font-semibold text-white transition-colors hover:bg-primary/85 sm:w-auto;
+  }
+}
