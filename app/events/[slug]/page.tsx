@@ -153,7 +153,15 @@ const EventContent = async ({
         <div className="events">
           {similarEvents.length > 0 &&
             similarEvents.map((event: EventDocument) => (
-              <EventCard key={event.title} {...event} />
+              <EventCard
+                key={event.slug}
+                title={event.title}
+                image={event.image}
+                slug={event.slug}
+                location={event.location}
+                date={event.date}
+                time={event.time}
+              />
             ))}
         </div>
       </div>
