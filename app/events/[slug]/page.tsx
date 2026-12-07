@@ -57,6 +57,8 @@ const EventContent = async ({
 
   const {
     event: {
+      _id,
+      title,
       description,
       image,
       overview,
@@ -80,7 +82,7 @@ const EventContent = async ({
   return (
     <section id="event">
       <div className="header">
-        <h1>Event Description</h1>
+        <h1>{title}</h1>
 
         <p className="p-4 font-schibsted-grotesk text-lg lg:text-xl">
           {description}
@@ -143,7 +145,7 @@ const EventContent = async ({
               <p className="text-sm">Be the first to book a spot</p>
             )}
 
-            <BookEvent />
+            <BookEvent eventID={_id} slug={slug} />
           </div>
         </aside>
       </div>

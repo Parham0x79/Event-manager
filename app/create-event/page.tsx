@@ -25,6 +25,7 @@ function CreateEvent() {
                   <input
                     className="create-event-control"
                     id="title"
+                    aria-label="title"
                     placeholder="e.g. Frontend Futures Meetup"
                   />
                 </div>
@@ -34,6 +35,7 @@ function CreateEvent() {
                   <textarea
                     className="create-event-control"
                     id="description"
+                    aria-label="short-description"
                     placeholder="What should people know about this event?"
                     rows={3}
                   />
