@@ -6,6 +6,7 @@ import BookEvent from "@/components/BookEvent";
 import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
 import { EventDocument } from "@/database/event.model";
 import EventCard from "@/components/EventCard";
+import { getEventBySlug } from "@/lib/data/events";
 
 const EventDetailItem = ({
   icon,
@@ -50,30 +51,24 @@ const EventContent = async ({
   params: Promise<{ slug: string }>;
 }) => {
   const { slug } = await params;
-
-  const request = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/api/events/${slug}`,
-  );
+  const event = await getEventBySlug(slug);
+  if (!event) return notFound();
 
   const {
-    event: {
-      _id,
-      title,
-      description,
-      image,
-      overview,
-      date,
-      time,
-      location,
-      mode,
-      agenda,
-      audience,
-      tags,
-      organizer,
-    },
-  } = await request.json();
-
-  if (!description) return notFound();
+    _id,
+    title,
+    description,
+    image,
+    overview,
+    date,
+    time,
+    location,
+    mode,
+    agenda,
+    audience,
+    tags,
+    organizer,
+  } = event;
 
   const bookings = 10;
 

@@ -1,18 +1,10 @@
 import EventCard from "@/components/EventCard";
 import ExploreBtn from "@/components/ExploreBtn";
 import Shuffle from "@/components/ui/Shuffle";
-import { EventDocument } from "@/database/event.model";
-import { cacheLife } from "next/cache";
+import { getFeaturedEvents } from "@/lib/data/events";
 
 async function Page() {
-  "use cache";
-  cacheLife("hours");
-
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/api/events`,
-  );
-
-  const { events } = await response.json();
+  const events = await getFeaturedEvents();
 
   return (
     <section>
@@ -75,7 +67,7 @@ async function Page() {
         <ul className="events">
           {events &&
             events.length > 0 &&
-            events.map((event: EventDocument) => (
+            events.map((event) => (
               <EventCard key={event.slug} {...event} />
             ))}
         </ul>
