@@ -19,7 +19,7 @@ export interface EventDocument {
   updatedAt: Date;
 }
 
-function createSlug(title: string): string {
+export function createSlug(title: string): string {
   return title
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -28,7 +28,7 @@ function createSlug(title: string): string {
     .replace(/^-|-$/g, "");
 }
 
-function normalizeDate(value: string): string {
+export function normalizeDate(value: string): string {
   const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (dateOnly) {
     const [, year, month, day] = dateOnly;
@@ -52,7 +52,7 @@ function normalizeDate(value: string): string {
   return date.toISOString().slice(0, 10);
 }
 
-function normalizeTime(value: string): string {
+export function normalizeTime(value: string): string {
   const match = /^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?\s*(AM|PM)?$/i.exec(value);
   if (!match) {
     throw new Error("Event time must be a valid 24-hour or 12-hour time.");

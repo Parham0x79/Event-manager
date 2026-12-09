@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Blocks } from "react-loader-spinner";
 import Image from "next/image";
@@ -51,6 +52,7 @@ const EventContent = async ({
   params: Promise<{ slug: string }>;
 }) => {
   const { slug } = await params;
+  await connection();
   const event = await getEventBySlug(slug);
   if (!event) return notFound();
 
@@ -146,7 +148,7 @@ const EventContent = async ({
       </div>
 
       <div className="flex w-full flex-col gap-4 pt-20">
-        <h2>Similar Events</h2>
+        {similarEvents.length > 0 && <h2>Similar Events</h2>}
         <div className="events">
           {similarEvents.length > 0 &&
             similarEvents.map((event: EventDocument) => (

@@ -1,6 +1,75 @@
-function CreateEvent() {
-  return (
-    <section id="create-event">
+"use client";
+
+import { createEvent } from "@/lib/actions/createEvent.action";
+import posthog from "posthog-js/dist/module.no-external";
+import { useState } from "react";
+
+function CreateEventPage() {
+  const [submitted, setSubmitted] = useState(false);
+  const [image, setImage] = useState<File | null>(null);
+  const [eventForm, setEventForm] = useState({
+    title: "",
+    description: "",
+    overview: "",
+    agenda: [""],
+    tags: [""],
+    venue: "",
+    location: "",
+    date: "",
+    slug: "",
+    time: "",
+    mode: "",
+    audience: "",
+    organizer: "",
+  });
+
+  const handleSubmit = async (e: React.SubmitEvent) => {
+    e.preventDefault();
+
+    if (!image) return;
+
+    const newEvent = await createEvent({ ...eventForm, image });
+
+    if (newEvent.success) {
+      setSubmitted(true);
+
+      const { title, organizer } = eventForm;
+      posthog.capture("event_created", { title, organizer });
+    } else {
+      console.error("Event creation failed");
+
+      posthog.captureException("Event creation failed");
+    }
+  };
+
+  const parseList = (text: string): string[] => {
+    return text
+      .split(/[\n\r,]+/) // split on newlines, carriage returns, commas (runs of them count as one)
+      .map((item) => item.trim()) // remove surrounding spaces/tabs from each item
+      .map((item) =>
+        item.replace(/\s*(?:etc\.?|and so on|and more)?\.{2,}$/i, "").trim(),
+      ) // strip trailing "etc...", "...", "and so on..."
+      .filter((item) => item.length > 0); // drop empty entries (from ",," or trailing separators)
+  };
+
+  return submitted ? (
+    <div className="create-event-container">
+      <div className="create-event-card">
+        <div className="create-event-body">
+          <section className="create-event-section">
+            <p className="create-event-eyebrow mb-4 underline">
+              Submission received
+            </p>
+            <h1>Thank you for sharing your event!</h1>
+            <p className="create-event-intro m-4">
+              Your event details will be emailed to you.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <form id="create-event" onSubmit={handleSubmit}>
       <div className="create-event-container">
         <div className="create-event-header">
           <p className="create-event-eyebrow">Share it with the community</p>
@@ -26,7 +95,14 @@ function CreateEvent() {
                     className="create-event-control"
                     id="title"
                     aria-label="title"
+                    required
                     placeholder="e.g. Frontend Futures Meetup"
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        title: e.target.value,
+                      }))
+                    }
                   />
                 </div>
 
@@ -36,8 +112,15 @@ function CreateEvent() {
                     className="create-event-control"
                     id="description"
                     aria-label="short-description"
+                    required
                     placeholder="What should people know about this event?"
                     rows={3}
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
+                    }
                   />
                 </div>
 
@@ -46,8 +129,15 @@ function CreateEvent() {
                   <textarea
                     className="create-event-control"
                     id="overview"
+                    required
                     placeholder="Share a little more about what attendees can expect."
                     rows={4}
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        overview: e.target.value,
+                      }))
+                    }
                   />
                 </div>
               </div>
@@ -67,6 +157,8 @@ function CreateEvent() {
                     id="image"
                     type="file"
                     accept="image/*"
+                    required
+                    onChange={(e) => setImage(e.target.files?.[0] ?? null)}
                   />
                   <p className="create-event-hint">
                     Choose an image to use as the event banner.
@@ -78,10 +170,17 @@ function CreateEvent() {
                   <textarea
                     className="create-event-control"
                     id="agenda"
+                    required
                     placeholder={
                       "Welcome & introductions\nLightning talks\nOpen networking"
                     }
                     rows={4}
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        agenda: parseList(e.target.value),
+                      }))
+                    }
                   />
                   <p className="create-event-hint">
                     Put each agenda item on a separate line.
@@ -93,7 +192,14 @@ function CreateEvent() {
                   <input
                     className="create-event-control"
                     id="tags"
+                    required
                     placeholder="Frontend, JavaScript, Networking"
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        tags: parseList(e.target.value),
+                      }))
+                    }
                   />
                   <p className="create-event-hint">
                     Separate tags with commas.
@@ -114,7 +220,14 @@ function CreateEvent() {
                   <input
                     className="create-event-control"
                     id="venue"
+                    required
                     placeholder="Venue name"
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        venue: e.target.value,
+                      }))
+                    }
                   />
                 </div>
 
@@ -123,7 +236,14 @@ function CreateEvent() {
                   <input
                     className="create-event-control"
                     id="location"
+                    required
                     placeholder="City, country"
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        location: e.target.value,
+                      }))
+                    }
                   />
                 </div>
 
@@ -133,6 +253,13 @@ function CreateEvent() {
                     className="create-event-control"
                     id="date"
                     type="date"
+                    required
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        date: e.target.value,
+                      }))
+                    }
                   />
                 </div>
 
@@ -142,6 +269,13 @@ function CreateEvent() {
                     className="create-event-control"
                     id="time"
                     type="time"
+                    required
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        time: e.target.value,
+                      }))
+                    }
                   />
                 </div>
 
@@ -151,6 +285,13 @@ function CreateEvent() {
                     className="create-event-control"
                     id="mode"
                     defaultValue=""
+                    required
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        mode: e.target.value,
+                      }))
+                    }
                   >
                     <option disabled value="">
                       Choose a format
@@ -166,7 +307,14 @@ function CreateEvent() {
                   <input
                     className="create-event-control"
                     id="audience"
+                    required
                     placeholder="e.g. Developers of all experience levels"
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        audience: e.target.value,
+                      }))
+                    }
                   />
                 </div>
 
@@ -175,7 +323,14 @@ function CreateEvent() {
                   <input
                     className="create-event-control"
                     id="organizer"
+                    required
                     placeholder="Person or organization hosting the event"
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        organizer: e.target.value,
+                      }))
+                    }
                   />
                 </div>
               </div>
@@ -183,13 +338,13 @@ function CreateEvent() {
 
             <div className="create-event-footer">
               <p>Add the details your attendees need to know.</p>
-              <button type="button">Create event</button>
+              <button type="submit">Create event</button>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </form>
   );
 }
 
-export default CreateEvent;
+export default CreateEventPage;
