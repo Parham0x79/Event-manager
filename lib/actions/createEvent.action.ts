@@ -39,13 +39,43 @@ export const createEvent = async ({
   audience,
   organizer,
 }: createdEvent) => {
+  let uploadedImagePublicId: string | undefined;
+
   try {
     await connectDB();
+
+    const slug = createSlug(title);
+    if (!slug) {
+      throw new Error(
+        "Event title must contain characters usable in a URL slug.",
+      );
+    }
+
+    const eventData = {
+      title,
+      slug,
+      description,
+      overview,
+      agenda,
+      tags,
+      venue,
+      location,
+      date: normalizeDate(date),
+      time: normalizeTime(time),
+      mode,
+      audience,
+      organizer,
+    };
+
+    await Event.validate(eventData, { pathsToSkip: ["image"] });
 
     const arrayBuffer = await image.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const uploadResult = await new Promise((resolve, reject) => {
+    const uploadResult = await new Promise<{
+      secure_url: string;
+      public_id: string;
+    }>((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
           {
@@ -61,29 +91,31 @@ export const createEvent = async ({
         )
         .end(buffer);
     });
+    uploadedImagePublicId = uploadResult.public_id;
 
-    const imageURL = (uploadResult as { secure_url: string }).secure_url;
-
-    await Event.create({
-      title,
-      slug: createSlug(title),
-      description,
-      overview,
-      image: imageURL,
-      agenda,
-      tags,
-      venue,
-      location,
-      date: normalizeDate(date),
-      time: normalizeTime(time),
-      mode,
-      audience,
-      organizer,
-    });
+    await Event.create({ ...eventData, image: uploadResult.secure_url });
 
     return { success: true };
   } catch (e) {
     console.error("Event creation server action failed!", e);
+
+    if (uploadedImagePublicId) {
+      try {
+        const cleanupResult =
+          await cloudinary.uploader.destroy(uploadedImagePublicId);
+        if (
+          cleanupResult.result !== "ok" &&
+          cleanupResult.result !== "not found"
+        ) {
+          console.error("Cloudinary did not delete the uploaded event image", {
+            publicId: uploadedImagePublicId,
+            result: cleanupResult.result,
+          });
+        }
+      } catch (cleanupError) {
+        console.error("Failed to clean up uploaded event image!", cleanupError);
+      }
+    }
 
     return { success: false, error: "Failed to create Event" };
   }

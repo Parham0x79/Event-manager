@@ -4,9 +4,12 @@ import { createEvent } from "@/lib/actions/createEvent.action";
 import posthog from "posthog-js/dist/module.no-external";
 import { useState } from "react";
 
+const MAX_IMAGE_SIZE_BYTES = 900_000;
+
 function CreateEventPage() {
   const [submitted, setSubmitted] = useState(false);
   const [image, setImage] = useState<File | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
   const [eventForm, setEventForm] = useState({
     title: "",
     description: "",
@@ -26,25 +29,39 @@ function CreateEventPage() {
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
 
-    if (!image) return;
+    setErrorMessage("");
+    if (!image) {
+      setErrorMessage("Please choose an event cover image.");
+      return;
+    }
 
-    const newEvent = await createEvent({ ...eventForm, image });
+    try {
+      const newEvent = await createEvent({ ...eventForm, image });
 
-    if (newEvent.success) {
-      setSubmitted(true);
+      if (newEvent.success) {
+        setSubmitted(true);
 
-      const { title, organizer } = eventForm;
-      posthog.capture("event_created", { title, organizer });
-    } else {
-      console.error("Event creation failed");
+        const { title, organizer } = eventForm;
+        posthog.capture("event_created", { title, organizer });
+      } else {
+        setErrorMessage("We couldn't create your event. Please try again.");
+        console.error("Event creation failed");
 
-      posthog.captureException("Event creation failed");
+        posthog.captureException("Event creation failed");
+      }
+    } catch (error) {
+      setErrorMessage("We couldn't submit your event. Please try again.");
+      console.error("Event creation request failed", error);
+      posthog.captureException(error);
     }
   };
 
-  const parseList = (text: string): string[] => {
+  const parseList = (
+    text: string,
+    separator = /[\n\r,]+/,
+  ): string[] => {
     return text
-      .split(/[\n\r,]+/) // split on newlines, carriage returns, commas (runs of them count as one)
+      .split(separator)
       .map((item) => item.trim()) // remove surrounding spaces/tabs from each item
       .map((item) =>
         item.replace(/\s*(?:etc\.?|and so on|and more)?\.{2,}$/i, "").trim(),
@@ -61,9 +78,6 @@ function CreateEventPage() {
               Submission received
             </p>
             <h1>Thank you for sharing your event!</h1>
-            <p className="create-event-intro m-4">
-              Your event details will be emailed to you.
-            </p>
           </section>
         </div>
       </div>
@@ -158,10 +172,26 @@ function CreateEventPage() {
                     type="file"
                     accept="image/*"
                     required
-                    onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+                    onChange={(e) => {
+                      const selectedImage = e.currentTarget.files?.[0] ?? null;
+                      if (
+                        selectedImage &&
+                        selectedImage.size > MAX_IMAGE_SIZE_BYTES
+                      ) {
+                        setImage(null);
+                        e.currentTarget.value = "";
+                        setErrorMessage(
+                          "Choose an image that is 900 KB or smaller.",
+                        );
+                        return;
+                      }
+
+                      setImage(selectedImage);
+                      setErrorMessage("");
+                    }}
                   />
                   <p className="create-event-hint">
-                    Choose an image to use as the event banner.
+                    Choose an image to use as the event banner (900 KB max).
                   </p>
                 </div>
 
@@ -178,7 +208,7 @@ function CreateEventPage() {
                     onChange={(e) =>
                       setEventForm((prev) => ({
                         ...prev,
-                        agenda: parseList(e.target.value),
+                        agenda: parseList(e.target.value, /[\n\r]+/),
                       }))
                     }
                   />
@@ -338,6 +368,11 @@ function CreateEventPage() {
 
             <div className="create-event-footer">
               <p>Add the details your attendees need to know.</p>
+              {errorMessage && (
+                <p className="create-event-hint" role="alert">
+                  {errorMessage}
+                </p>
+              )}
               <button type="submit">Create event</button>
             </div>
           </div>
