@@ -67,9 +67,7 @@ async function Page() {
         <ul className="events">
           {events &&
             events.length > 0 &&
-            events.map((event) => (
-              <EventCard key={event.slug} {...event} />
-            ))}
+            events.map((event) => <EventCard key={event.slug} {...event} />)}
         </ul>
       </div>
     </section>
